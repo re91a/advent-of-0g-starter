@@ -12,7 +12,7 @@ const client = createClient(config);
 const messages: OpenAI.ChatCompletionMessageParam[] = [{ role: "system", content: systemMessage(config) }];
 
 console.log(`You are talking to ${config.name} on ${MODEL}. Rename it in agent.config.json.`);
-console.log(`Every turn is saved to ${LOG_PATH}. Type /exit to stop.\n`);
+console.log(`Every turn is saved to ${LOG_PATH}. Type /exit to stop. Door II commands: /wish, /plan, /mood.\n`);
 
 const rl = createInterface({ input: stdin, output: stdout });
 rl.on("SIGINT", () => {
@@ -29,6 +29,14 @@ while (true) {
   }
   if (!text) continue;
   if (text === "/exit" || text === "/quit") break;
+
+  // Door II: cokobo commands built around the Door I Christmas wish.
+  const commands: Record<string, string> = {
+    "/wish": "Remind me of my Christmas wish from Door I, in your own warm words, and tell me why it still matters today.",
+    "/plan": "Turn my Christmas wish into a simple plan: one tiny step for today, one for this week, and one habit to keep. Keep it calm and realistic.",
+    "/mood": "Do a gentle mood check-in with me: ask how I feel, then suggest one small thing for a calm mind and good health today.",
+  };
+  if (commands[text]) text = commands[text];
 
   messages.push({ role: "user", content: text });
   logTurn("user", text);
